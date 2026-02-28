@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>搜索结果 - Instagram Clone</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #fafafa;
+            padding: 20px;
+        }
+        .container {
+            max-width: 935px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            color: #262626;
+        }
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #dbdbdb;
+        }
+        .search-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+        .search-input:focus {
+            border-color: #0095f6;
+        }
+        .search-button {
+            padding: 10px 30px;
+            background-color: #0095f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .search-button:hover {
+            background-color: #1877f2;
+        }
+        .search-info {
+            margin-bottom: 20px;
+            color: #8e8e8e;
+            font-size: 14px;
+        }
+        .search-info strong {
+            color: #262626;
+            font-weight: 600;
+        }
+        h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #262626;
+        }
+        .no-results {
+            padding: 40px;
+            text-align: center;
+            color: #8e8e8e;
+            font-size: 16px;
+        }
+        .user-list {
+            list-style: none;
+        }
+        .user-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #efefef;
+            transition: background-color 0.2s;
+        }
+        .user-item:hover {
+            background-color: #fafafa;
+        }
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 15px;
+            border: 1px solid #dbdbdb;
+        }
+        .user-info {
+            flex: 1;
+        }
+        .user-link {
+            color: #262626;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .user-link:hover {
+            color: #0095f6;
+        }
+        .post-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .post-item {
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+        .post-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .post-image {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+        }
+        .post-content {
+            padding: 15px;
+        }
+        .post-text {
+            color: #262626;
+            font-size: 14px;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .post-link {
+            display: inline-block;
+            color: #0095f6;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .post-link:hover {
+            color: #1877f2;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #fafafa;
+            color: #262626;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        .back-link:hover {
+            background-color: #efefef;
+        }
+        .search-tips {
+            background-color: #f0f8ff;
+            border-left: 4px solid #0095f6;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #262626;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 搜索</h1>
+        
+        <!-- 搜索表单 -->
+        <form class="search-form" method="GET" action="/search">
+            <input 
+                type="text" 
+                name="q" 
+                class="search-input"
+                placeholder="搜索用户名或 #标签..." 
+                value="<%= searchQuery %>"
+                autofocus
+                required>
+            <button type="submit" class="search-button">搜索</button>
+        </form>
+
+        <% if (!searchQuery) { %>
+            <!-- 搜索提示 -->
+            <div class="search-tips">
+                <strong>搜索提示：</strong>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>输入用户名搜索用户，例如：<code>Levivi</code></li>
+                    <li>使用 # 搜索标签，例如：<code>#travel</code> 或 <code>#美食</code></li>
+                </ul>
+            </div>
+        <% } %>
+
+        <% if (searchQuery) { %>
+            <!-- 搜索结果信息 -->
+            <div class="search-info">
+                搜索关键词: <strong><%= searchType === 'tag' ? '#' : '' %><%= searchQuery %></strong>
+            </div>
+
+            <% if (searchType === 'user') { %>
+                <!-- 用户搜索结果 -->
+                <h2>👤 用户列表</h2>
+                <% if (users.length === 0) { %>
+                    <div class="no-results">
+                        <p>😕 没有找到相关用户</p>
+                        <p style="margin-top: 10px; font-size: 14px;">试试搜索其他用户名</p>
+                    </div>
+                <% } else { %>
+                    <ul class="user-list">
+                        <% users.forEach(user => { %>
+                            <li class="user-item">
+                                <img 
+                                    src="<%= user.profileImage || '/images/default-avatar.jpg' %>" 
+                                    alt="<%= user.username %>" 
+                                    class="user-avatar">
+                                <div class="user-info">
+                                    <a href="/profile/<%= user.username %>" class="user-link">
+                                        <%= user.username %>
+                                    </a>
+                                </div>
+                            </li>
+                        <% }) %>
+                    </ul>
+                    <p style="margin-top: 15px; color: #8e8e8e; font-size: 14px;">
+                        找到 <%= users.length %> 个用户
+                    </p>
+                <% } %>
+
+            <% } else if (searchType === 'tag') { %>
+                <!-- 标签搜索结果 -->
+                <h2>🏷️ 带有标签 #<%= searchQuery %> 的帖子</h2>
+                <% if (posts.length === 0) { %>
+                    <div class="no-results">
+                        <p>😕 没有找到带有该标签的帖子</p>
+                        <p style="margin-top: 10px; font-size: 14px;">试试搜索其他标签</p>
+                    </div>
+                <% } else { %>
+                    <div class="post-list">
+                        <% posts.forEach(post => { %>
+                            <div class="post-item">
+                                <% if (post.images && post.images.length > 0) { %>
+                                    <img 
+                                        src="<%= post.images[0] %>" 
+                                        alt="Post image" 
+                                        class="post-image">
+                                <% } %>
+                                <div class="post-content">
+                                    <% if (post.content) { %>
+                                        <p class="post-text">
+                                            <%= post.content.length > 80 ? post.content.slice(0, 80) + '...' : post.content %>
+                                        </p>
+                                    <% } %>
+                                    <a href="/posts/<%= post._id %>" class="post-link">查看详情 →</a>
+                                </div>
+                            </div>
+                        <% }) %>
+                    </div>
+                    <p style="margin-top: 20px; color: #8e8e8e; font-size: 14px;">
+                        找到 <%= posts.length %> 个帖子
+                    </p>
+                <% } %>
+            <% } %>
+        <% } %>
+
+        <a href="/home" class="back-link">← 返回首页</a>
+    </div>
+</body>
+</html>
+
